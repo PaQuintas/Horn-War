@@ -50,6 +50,11 @@ select:focus-visible {
   padding: 28px 0 24px;
 }
 
+body.game-active.game-multiplayer.players-4 .game-shell {
+  width: calc(100% - 24px);
+  max-width: none;
+}
+
 body.game-active .masthead {
   display: none;
 }
@@ -898,8 +903,8 @@ p {
 .block {
   position: relative;
   display: flex;
-  width: calc(38% + var(--block-size) * 62%);
-  min-width: 44%;
+  width: calc(28% + var(--block-size) * 72%);
+  min-width: 0;
   height: 25px;
   min-height: 25px;
   align-items: center;
@@ -1333,60 +1338,23 @@ p {
   font-weight: 700;
 }
 
-.rock-scene {
-  position: relative;
-  height: 158px;
-  flex: 0 0 158px;
-  margin-top: 8px;
-}
-
-.rock {
-  position: absolute;
-  right: 0;
-  bottom: 3px;
-  left: 0;
-  height: 43px;
-  border: 2px solid rgba(63, 57, 48, .9);
-  background:
-    radial-gradient(ellipse at 20% 30%, #aba59a 0 8%, transparent 9%),
-    radial-gradient(ellipse at 77% 55%, #716f67 0 12%, transparent 13%),
-    linear-gradient(170deg, #aaa69b, #68675f 63%, #4f5049);
-  box-shadow: 0 5px 5px rgba(31, 30, 24, .45), inset 0 2px rgba(235, 226, 203, .45);
-}
-
-.rock-back {
-  clip-path: polygon(4% 29%, 13% 14%, 21% 22%, 32% 6%, 41% 17%, 53% 10%, 65% 21%, 76% 7%, 87% 22%, 96% 17%, 100% 78%, 91% 100%, 8% 100%, 0 68%);
-}
-
-.rock-front {
-  bottom: 0;
-  left: 10%;
-  width: 80%;
-  height: 19px;
-  clip-path: polygon(0 40%, 11% 18%, 23% 41%, 35% 12%, 48% 37%, 61% 16%, 74% 40%, 89% 19%, 100% 44%, 95% 100%, 4% 100%);
-  background: linear-gradient(#85837a, #51524d);
-}
-
 .hunter {
-  position: absolute;
-  z-index: 1;
-  bottom: 19px;
-  width: 82px;
-  height: 108px;
+  position: relative;
+  z-index: 2;
+  display: block;
+  flex: 0 0 76px;
+  align-self: center;
+  width: 58px;
+  height: 76px;
+  margin-top: 8px;
   filter: drop-shadow(2px 3px 2px rgba(32, 27, 21, .45));
 }
 
-.hunter-third,
-.hunter-fourth {
-  display: none;
-}
-
 .hunter-left {
-  left: 15%;
+  transform: scaleX(-1);
 }
 
 .hunter-right {
-  right: 15%;
   transform: scaleX(-1);
 }
 
@@ -1726,8 +1694,8 @@ p {
 
 .game-multiplayer .battlefield {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: minmax(390px, 1fr) 175px;
-  min-height: 680px;
+  grid-template-rows: minmax(390px, 1fr) 100px;
+  min-height: 540px;
 }
 
 .game-multiplayer.players-2 .battlefield {
@@ -1804,30 +1772,13 @@ p {
 }
 
 .game-multiplayer .tower {
-  min-height: 340px;
+  min-height: 300px;
+  padding-top: 30px;
 }
 
 .game-multiplayer .block {
-  width: calc(32% + var(--block-size) * 68%);
-  min-width: 32%;
-}
-
-.game-multiplayer .rock-scene {
-  width: min(400px, 55%);
-  flex: 0 1 400px;
-}
-
-.game-multiplayer.players-3 .hunter-third,
-.game-multiplayer.players-4 .hunter-third {
-  display: block;
-  left: 50%;
-  transform: translateX(-50%) scale(.82);
-}
-
-.game-multiplayer .battlefield.four-player-game .hunter-fourth {
-  display: block;
-  left: 74%;
-  transform: translateX(-50%) scale(.78);
+  width: calc(26% + var(--block-size) * 74%);
+  min-width: 0;
 }
 
 @keyframes clouds-drift {
@@ -1983,16 +1934,9 @@ p {
   }
 
   .hunter {
-    width: 72px;
-    height: 96px;
-  }
-
-  .hunter-left {
-    left: 7%;
-  }
-
-  .hunter-right {
-    right: 7%;
+    width: 64px;
+    height: 84px;
+    flex-basis: 84px;
   }
 }
 
@@ -2115,26 +2059,6 @@ p {
     grid-row: 3;
   }
 
-  .game-multiplayer.players-4 .player-panel {
-    grid-row: 2;
-  }
-
-  .game-multiplayer.players-4 .human-panel {
-    grid-column: 1;
-  }
-
-  .game-multiplayer.players-4 .cpu-panel {
-    grid-column: 2;
-  }
-
-  .game-multiplayer.players-4 .third-panel {
-    grid-column: 3;
-  }
-
-  .game-multiplayer.players-4 .fourth-panel {
-    grid-column: 4;
-  }
-
   .game-multiplayer .player-heading {
     min-height: 25px;
     margin-bottom: 8px;
@@ -2184,7 +2108,6 @@ p {
   }
 
   .game-multiplayer .block {
-    min-width: 32%;
     font-size: clamp(1.18rem, 4.2vw, 1.45rem);
   }
 
@@ -2193,44 +2116,129 @@ p {
     height: 46px;
   }
 
-  .rock-scene {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    width: min(100%, 400px);
-    justify-self: center;
-  }
-
-  .game-multiplayer .rock-scene {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    width: min(100%, 400px);
-    justify-self: center;
-  }
-
   .game-multiplayer .hunter {
-    width: 65px;
-    height: 88px;
+    width: 52px;
+    height: 68px;
+    flex-basis: 68px;
   }
 
-  .game-multiplayer .hunter-left {
-    left: 3%;
+}
+
+@media (orientation: portrait) {
+  body.game-multiplayer.players-4 .battlefield {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    min-height: 0;
   }
 
-  .game-multiplayer .hunter-right {
-    right: 3%;
+  body.game-multiplayer.players-4 .human-panel,
+  body.game-multiplayer.players-4 .cpu-panel {
+    grid-row: 1;
   }
 
-  .game-multiplayer.players-3 .hunter-third,
-  .game-multiplayer.players-4 .hunter-third {
-    left: 50%;
-    transform: translateX(-50%) scale(.78);
+  body.game-multiplayer.players-4 .third-panel,
+  body.game-multiplayer.players-4 .fourth-panel {
+    grid-row: 2;
   }
 
-  .game-multiplayer.players-4 .hunter-fourth {
-    left: 74%;
-    transform: translateX(-50%) scale(.72);
+  body.game-multiplayer.players-4 .human-panel,
+  body.game-multiplayer.players-4 .third-panel {
+    grid-column: 1;
   }
 
+  body.game-multiplayer.players-4 .cpu-panel,
+  body.game-multiplayer.players-4 .fourth-panel {
+    grid-column: 2;
+  }
+
+  body.game-multiplayer.players-4 .center-stage {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  body.game-multiplayer.players-4 .turn-panel {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: 100%;
+  }
+
+  body.game-multiplayer.players-4 .player-panel {
+    min-height: 0;
+    padding: 6px 1px 3px;
+  }
+
+  body.game-multiplayer.players-4 .tower {
+    min-height: 0;
+    padding: 16px 0 5px;
+  }
+
+  body.game-multiplayer.players-4 .block {
+    height: 20px;
+    min-height: 20px;
+    font-size: clamp(.85rem, 3.8vw, 1.15rem);
+  }
+
+  body.game-multiplayer.players-4 .block:last-child {
+    height: 24px;
+    min-height: 24px;
+  }
+
+  body.game-multiplayer.players-4 .hunter {
+    width: 48px;
+    height: 62px;
+    flex-basis: 62px;
+  }
+}
+
+@media (orientation: landscape) {
+  body.game-active.game-multiplayer.players-4 .game-shell {
+    width: calc(100% - 16px);
+  }
+
+  body.game-multiplayer.players-4 .battlefield {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) 84px;
+    min-height: min(500px, calc(100svh - 110px));
+    gap: 6px;
+    padding: 10px 8px 8px;
+  }
+
+  body.game-multiplayer.players-4 .player-panel {
+    min-height: 0;
+    padding: 0 2px;
+  }
+
+  body.game-multiplayer.players-4 .player-heading {
+    min-height: 25px;
+    margin-bottom: 4px;
+  }
+
+  body.game-multiplayer.players-4 .tower {
+    min-height: 0;
+    padding: 12px 0 4px;
+  }
+
+  body.game-multiplayer.players-4 .block {
+    height: clamp(15px, 4.5vh, 26px);
+    min-height: clamp(15px, 4.5vh, 26px);
+    font-size: clamp(.72rem, 2.5vh, 1rem);
+  }
+
+  body.game-multiplayer.players-4 .block:last-child {
+    height: clamp(18px, 5vh, 28px);
+    min-height: clamp(18px, 5vh, 28px);
+  }
+
+  body.game-multiplayer.players-4 .hunter {
+    width: 46px;
+    height: 58px;
+    flex-basis: 58px;
+  }
+
+  body.game-multiplayer.players-4 .center-stage {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

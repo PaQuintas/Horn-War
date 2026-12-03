@@ -2,6 +2,18 @@ const LEVELS = [50, 45, 42, 38, 35, 32, 30];
 const BLOCKS_PER_TOWER = 10;
 const CANNON_SEQUENCE_LENGTH = 3;
 const ROOM_SESSION_KEY = "horn-war-room-session";
+const MULTIPLAYER_BLOCK_PALETTES = {
+  brown: { light: [196, 152, 105], dark: [92, 56, 31] },
+  militaryGreen: { light: [155, 168, 113], dark: [54, 73, 37] },
+  lightBlue: { light: [178, 222, 245], dark: [64, 127, 173] },
+  pink: { light: [244, 190, 207], dark: [156, 69, 105] }
+};
+const LEGACY_MULTIPLAYER_PALETTES = {
+  human: "brown",
+  player2: "militaryGreen",
+  player3: "lightBlue",
+  player4: "pink"
+};
 
 const elements = {
   mainMenu: document.querySelector("#main-menu"),
@@ -43,7 +55,6 @@ const elements = {
   },
   panels: [...document.querySelectorAll(".player-panel")],
   hunters: [...document.querySelectorAll(".hunter")],
-  rockScene: document.querySelector(".rock-scene"),
   battlefield: document.querySelector(".battlefield"),
   humanLabel: document.querySelector("#human-label"),
   cpuLabel: document.querySelector("#cpu-label"),
@@ -293,6 +304,12 @@ function applyRoomGameState(snapshot) {
       cannonSequence: player.cannonSequence ?? [],
       cannonEligibleNumbers: player.cannonEligibleNumbers ?? player.tower
     })),
+    playerPalettes: snapshot.playerPalettes ?? Object.fromEntries(
+      snapshot.players.map(player => [
+        player.id,
+        LEGACY_MULTIPLAYER_PALETTES[player.id] ?? "brown"
+      ])
+    ),
     roundPlayerIds: snapshot.roundPlayerIds ?? snapshot.players.map(player => player.id),
     available: new Set(snapshot.available),
     cpuTimer: null,
@@ -473,6 +490,11 @@ function shuffled(values) {
   return result;
 }
 
+function randomizedPlayerPalettes(players) {
+  const palettes = shuffled(Object.keys(MULTIPLAYER_BLOCK_PALETTES));
+  return Object.fromEntries(players.map((player, index) => [player.id, palettes[index]]));
+}
+
 function clearRoundAnimations() {
   if (state?.cpuTimer !== null && state?.cpuTimer !== undefined) clearTimeout(state.cpuTimer);
   state?.animationTimers?.forEach(timer => clearTimeout(timer));
@@ -584,6 +606,12 @@ function newGame(mode, levelIndex, difficulty = elements.difficulty.value, onlin
       cannonSequence: [],
       cannonEligibleNumbers: []
     }));
+  const previousPlayerPalettes = canCarryScores ? state.playerPalettes : null;
+  const playerPalettes = isMultiplayer
+    ? players.every(player => previousPlayerPalettes?.[player.id])
+      ? previousPlayerPalettes
+      : randomizedPlayerPalettes(players)
+    : null;
   players.forEach(player => {
     player.cannonEligibleNumbers = [...player.tower];
   });
@@ -593,6 +621,7 @@ function newGame(mode, levelIndex, difficulty = elements.difficulty.value, onlin
     maximum,
     difficulty,
     players,
+    playerPalettes,
     available: new Set(dealtNumbers.slice(BLOCKS_PER_TOWER * players.length)),
     offered: null,
     choiceNumber: null,
@@ -764,21 +793,22 @@ function renderRoundStandings() {
 }
 
 function blockColors(number, player) {
-  const progress = (number - 1) / (state.maximum - 1);
-  const palettes = {
-    human: { light: [244, 154, 119], dark: [56, 10, 14] },
+  const progress = state.maximum > 1
+    ? Math.max(0, Math.min(1, (number - 1) / (state.maximum - 1)))
+    : 0;
+  const campaignPalettes = {
+    human: { light: [196, 152, 105], dark: [92, 56, 31] },
     cpu: { light: [158, 211, 237], dark: [7, 28, 62] },
-    player2: { light: [235, 159, 87], dark: [69, 26, 4] },
-    player3: { light: [174, 193, 113], dark: [28, 45, 7] },
-    player4: { light: [169, 178, 221], dark: [20, 25, 68] }
   };
-  const palette = palettes[player];
+  const palette = state.mode === "multiplayer"
+    ? MULTIPLAYER_BLOCK_PALETTES[state.playerPalettes[player]]
+    : campaignPalettes[player];
   const color = palette.light.map((channel, index) => (
-    Math.round(channel + (palette.dark[index] - channel) * progress)
+    Math.round(channel + (palette.dark[index] - channel) * .32)
   ));
   const rgb = color.join(", ");
-  const highlight = color.map(channel => Math.min(255, Math.round(channel + (255 - channel) * .16))).join(", ");
-  const shadow = color.map(channel => Math.round(channel * .76)).join(", ");
+  const highlight = color.map(channel => Math.min(255, Math.round(channel + (255 - channel) * .2))).join(", ");
+  const shadow = color.map(channel => Math.round(channel * .72)).join(", ");
   return {
     color: `rgb(${rgb})`,
     light: `rgb(${highlight})`,
@@ -869,13 +899,6 @@ function render() {
   elements.cpuLabel.textContent = state.mode === "multiplayer" ? getPlayer("player2")?.name ?? "Jugador 2" : "CPU";
   renderMultiplayerScoreboard();
   renderRoundStandings();
-  elements.rockScene.classList.toggle("cpu-game", state.mode === "bot");
-  elements.rockScene.setAttribute(
-    "aria-label",
-    state.mode === "multiplayer"
-      ? `${state.players.length} cazadores con trompas naturales sobre una roca`
-      : "Un cazador con trompa natural sobre una roca"
-  );
   elements.towers.human.setAttribute("aria-label", state.mode === "multiplayer" ? `Torre de ${getPlayer("human")?.name ?? "Jugador 1"}, de la base a la cima` : "Tu torre, de la base a la cima");
   elements.towers.cpu.setAttribute("aria-label", state.mode === "multiplayer" ? `Torre de ${getPlayer("player2")?.name ?? "Jugador 2"}, de la base a la cima` : "Torre de la CPU, de la base a la cima");
   elements.panels.forEach(panel => {
